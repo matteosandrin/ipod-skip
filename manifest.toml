@@ -1,0 +1,18 @@
+id = "podcast-skip"
+name = "Podcast Skip"
+description = "Make Next and Previous skip ahead or back 5, 10, 15 or 30 seconds in a podcast episode."
+version = "0.1.0"
+author = "Matteo Sandrin"
+license = "GPL-3.0-only"
+api = "2.4"
+stability = "beta"
+category = "media"
+
+[[module]]
+name = "main"
+trigger = "always"
+
+[[asset]]
+name = "settings-podcast-skip"
+file = "assets/settings-podcast-skip.png"
+kind = "icon"

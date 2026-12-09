@@ -1,0 +1,295 @@
+// SPDX-License-Identifier: GPL-3.0-only
+
+// The skip rules, and the Now Playing hook of main.c against a fake player.
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "../main.c"
+
+// The settings of the extension, by key.
+static int32_t setting[3];
+
+int32_t(rv_setting_get_int)(rv_extension_handle handle, uint16_t key)
+{
+    assert(handle == self);
+    assert(key == KEY_NEXT || key == KEY_PREVIOUS);
+    return setting[key];
+}
+
+// The stock action: counted, with the arguments it got.
+static struct {
+    int calls;
+    uint32_t controller, argument;
+} stock;
+
+uint32_t(rv_hook_next)(const void *next, uint32_t a, uint32_t b, uint32_t c, uint32_t d,
+                       uint32_t e, uint32_t f)
+{
+    (void)b;
+    assert(next == &stock && !d && !e && !f);
+    stock.calls++;
+    stock.controller = a;
+    stock.argument = c;
+    return 1;
+}
+
+// The player: one track, with its kind, position and duration. Locks and
+// items are counted, so the tests see that each one is released.
+static struct {
+    int loaded, locks, items, seeks;
+    uint32_t kind, position, duration, sought;
+} fake;
+
+static _Alignas(8) uint8_t player[MediaPlayer_mutex + 64];
+static _Alignas(8) uint8_t track_record[MediaRecord_media_kind + 4];
+static uintptr_t methods[MediaItem_duration_method / sizeof(void *) + 1];
+
+static uint32_t get_duration(const void *item)
+{
+    assert(RV_FIELD(item, MediaItem_record, void *) == track_record);
+    return fake.duration;
+}
+
+void *MediaPlayer_GetInstance(void)
+{
+    return player;
+}
+
+int Mutex_Lock(void *mutex)
+{
+    assert(mutex == player + MediaPlayer_mutex);
+    fake.locks++;
+    return 0;
+}
+
+int Mutex_Unlock(void *mutex)
+{
+    assert(mutex == player + MediaPlayer_mutex && fake.locks > 0);
+    fake.locks--;
+    return 0;
+}
+
+struct MediaItem *MediaItem_InitFromRecord(struct MediaItem *item, void *record,
+                                           uint8_t flags)
+{
+    (void)flags;
+    memset(item, 0, MediaItem_bytes);
+    RV_FIELD(item, 0, void *) = methods;
+    RV_FIELD(item, MediaItem_record, void *) = record;
+    fake.items++;
+    return item;
+}
+
+void MediaItem_Destroy(struct MediaItem *item)
+{
+    (void)item;
+    assert(fake.items > 0);
+    fake.items--;
+}
+
+int MediaPlayer_GetCurrentItem(void *p, struct MediaItem *item)
+{
+    assert(p == player && fake.locks > 0);
+    if (fake.loaded)
+        RV_FIELD(item, MediaItem_record, void *) = track_record;
+    return fake.loaded;
+}
+
+int MediaItem_IsValid(struct MediaItem *item)
+{
+    return RV_FIELD(item, MediaItem_record, void *) == track_record;
+}
+
+uint32_t MediaPlayer_GetPosition(void *p)
+{
+    assert(p == player && fake.locks > 0);
+    return fake.position;
+}
+
+int MediaPlayer_Seek(void *p, uint32_t position_ms)
+{
+    assert(p == player && fake.locks > 0);
+    fake.seeks++;
+    fake.sought = position_ms;
+    return 0;
+}
+
+// A loaded track of `kind` at `position` of `duration`, in ms.
+static void load(uint32_t kind, uint32_t position, uint32_t duration)
+{
+    memset(&fake, 0, sizeof fake);
+    memset(&stock, 0, sizeof stock);
+    fake.loaded = 1;
+    fake.kind = kind;
+    fake.position = position;
+    fake.duration = duration;
+    RV_FIELD(track_record, MediaRecord_media_kind, uint32_t) = kind;
+}
+
+static uint32_t press(const char *name, uint32_t argument)
+{
+    return action(0x1234, name, argument, &stock);
+}
+
+// After each press: every lock and item is released.
+static void released(void)
+{
+    assert(fake.locks == 0 && fake.items == 0);
+}
+
+static void sought(uint32_t position)
+{
+    assert(stock.calls == 0 && fake.seeks == 1 && fake.sought == position);
+    released();
+}
+
+static void stock_ran(void)
+{
+    assert(stock.calls == 1 && stock.controller == 0x1234 && fake.seeks == 0);
+    released();
+}
+
+static void test_rules(void)
+{
+    static const uint32_t seconds[SKIP_CHOICES] = {0, 5, 10, 15, 30};
+    for (int32_t choice = 0; choice < SKIP_CHOICES; choice++)
+        assert(skip_seconds(choice) == seconds[choice]);
+    assert(skip_seconds(-1) == 0 && skip_seconds(SKIP_CHOICES) == 0);
+
+    assert(skip_kind(MediaKind_Podcast));
+    assert(skip_kind(MediaKind_Podcast | MediaKind_Audiobook));
+    assert(!skip_kind(MediaKind_Music) && !skip_kind(MediaKind_Audiobook));
+    assert(!skip_kind(MediaKind_ITunesU));
+    assert(!skip_kind(MediaKind_Podcast | MediaKind_Movie));
+    assert(!skip_kind(MediaKind_Podcast | MediaKind_MusicVideo));
+    assert(!skip_kind(MediaKind_Podcast | MediaKind_TVShow));
+    assert(!skip_kind(MediaKind_Podcast | MediaKind_Rental));
+
+    uint32_t target = 7;
+    assert(skip_target(60000, 600000, 30000, 1, &target) && target == 90000);
+    assert(skip_target(0, 600000, 5000, 1, &target) && target == 5000);
+    // Ahead to or past the end: the stock next track.
+    target = 7;
+    assert(!skip_target(570000, 600000, 30000, 1, &target) && target == 7);
+    assert(!skip_target(590000, 600000, 30000, 1, &target) && target == 7);
+    assert(!skip_target(600000, 600000, 5000, 1, &target));
+    assert(!skip_target(700000, 600000, 5000, 1, &target));
+    assert(!skip_target(0, 0, 5000, 1, &target));
+    assert(skip_target(569999, 600000, 30000, 1, &target) && target == 599999);
+    // Back: never before the start.
+    assert(skip_target(100000, 600000, 10000, 0, &target) && target == 90000);
+    assert(skip_target(10000, 600000, 15000, 0, &target) && target == 0);
+    assert(skip_target(15000, 600000, 15000, 0, &target) && target == 0);
+    assert(skip_target(0, 0, 30000, 0, &target) && target == 0);
+}
+
+static void test_stock_by_default(void)
+{
+    setting[KEY_NEXT] = setting[KEY_PREVIOUS] = 0;
+    load(MediaKind_Podcast, 60000, 600000);
+    assert(press("NextTrack", 0) == 1);
+    stock_ran();
+    load(MediaKind_Podcast, 60000, 600000);
+    assert(press("PrevTrack", 0) == 1);
+    stock_ran();
+}
+
+static void test_podcast(void)
+{
+    setting[KEY_NEXT] = 4;     // 30 seconds
+    setting[KEY_PREVIOUS] = 2; // 10 seconds
+    load(MediaKind_Podcast, 60000, 600000);
+    assert(press("NextTrack", 0) == 1);
+    sought(90000);
+    load(MediaKind_Podcast, 60000, 600000);
+    assert(press("PrevTrack", 0) == 1);
+    sought(50000);
+    load(MediaKind_Podcast, 4000, 600000);
+    assert(press("PrevTrack", 0) == 1);
+    sought(0);
+    // The end is near: Next goes to the next track.
+    load(MediaKind_Podcast, 580000, 600000);
+    assert(press("NextTrack", 0) == 1);
+    stock_ran();
+
+    // The two buttons have their own settings.
+    setting[KEY_NEXT] = 1;     // 5 seconds
+    setting[KEY_PREVIOUS] = 0; // stock
+    load(MediaKind_Podcast, 60000, 600000);
+    press("NextTrack", 0);
+    sought(65000);
+    load(MediaKind_Podcast, 60000, 600000);
+    press("PrevTrack", 0);
+    stock_ran();
+    setting[KEY_NEXT] = 3; // 15 seconds
+    load(MediaKind_Podcast, 60000, 600000);
+    press("NextTrack", 0);
+    sought(75000);
+}
+
+static void test_other_tracks(void)
+{
+    setting[KEY_NEXT] = setting[KEY_PREVIOUS] = 4;
+    static const uint32_t kinds[] = {
+        MediaKind_Music, MediaKind_Audiobook, MediaKind_ITunesU,
+        MediaKind_Podcast | MediaKind_Movie, MediaKind_Podcast | MediaKind_TVShow};
+    for (size_t i = 0; i < sizeof kinds / sizeof kinds[0]; i++) {
+        load(kinds[i], 60000, 600000);
+        press("NextTrack", 0);
+        stock_ran();
+        load(kinds[i], 60000, 600000);
+        press("PrevTrack", 0);
+        stock_ran();
+    }
+    // Nothing in the player.
+    load(MediaKind_Podcast, 60000, 600000);
+    fake.loaded = 0;
+    press("NextTrack", 0);
+    stock_ran();
+}
+
+static void test_other_actions(void)
+{
+    setting[KEY_NEXT] = setting[KEY_PREVIOUS] = 4;
+    // A query only asks: the stock controller answers it.
+    load(MediaKind_Podcast, 60000, 600000);
+    assert(press("NextTrack", ACTION_QUERY) == 1);
+    stock_ran();
+    assert(stock.argument == ACTION_QUERY);
+    static const char *const names[] = {"StartFastForward", "StartRewind", "StopFFRew",
+                                        "NextChapter", "PrevChapter", "HandlePlayPause",
+                                        "NextTrackX", "Next"};
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; i++) {
+        load(MediaKind_Podcast, 60000, 600000);
+        press(names[i], 9);
+        stock_ran();
+        assert(stock.argument == 9);
+    }
+    load(MediaKind_Podcast, 60000, 600000);
+    press(NULL, 0);
+    stock_ran();
+}
+
+static void test_descriptor(void)
+{
+    const struct rv_descriptor *d = rv_module_entry((rv_extension_handle)&stock);
+    assert(self == (rv_extension_handle)&stock);
+    assert(d->size == sizeof *d && d->hook_count == 2 && d->setting_count == 2);
+    assert(d->screen_count == 1 && d->entry_count == 1);
+    assert(d->settings[0].key == KEY_NEXT && d->settings[1].key == KEY_PREVIOUS);
+    assert(d->settings[0].fallback == 0 && d->settings[1].fallback == 0);
+    assert(d->settings[0].maximum == SKIP_CHOICES - 1);
+}
+
+int main(void)
+{
+    RV_FIELD(methods, MediaItem_duration_method, void *) = (void *)get_duration;
+    test_descriptor();
+    test_rules();
+    test_stock_by_default();
+    test_podcast();
+    test_other_tracks();
+    test_other_actions();
+    return 0;
+}

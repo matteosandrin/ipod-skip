@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="78" height="121" viewBox="0 0 78 121">
+  <rect width="78" height="121" fill="black"/>
+  <!-- A skip-ahead arrow around a fast-forward mark. -->
+  <path d="M53.14 23.86A20 20 0 1 1 39 18" fill="none" stroke="white" stroke-width="7"/>
+  <path d="M52 18L38 7V29Z" fill="white"/>
+  <path d="M29 30V46L39 38ZM39 30V46L49 38Z" fill="white"/>
+</svg>
