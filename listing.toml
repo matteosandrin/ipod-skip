@@ -1,4 +1,4 @@
-details = "In an audio podcast episode or an audiobook, the Next and Previous buttons on Now Playing can skip ahead or back 5, 10, 15, 30, 45, 60, 75 or 90 seconds in place of a track or chapter change. Set each button for podcasts and for audiobooks in Settings > Skip. Music and videos keep the stock buttons."
+details = "Turn Next and Previous into skip-ahead and skip-back buttons while a podcast or audiobook plays. In Settings > Skip, choose anywhere from 5 to 90 seconds for each button, separately for podcasts and audiobooks. Music and videos keep the usual buttons."
 
 icon = "assets/settings-skip.png"
 
