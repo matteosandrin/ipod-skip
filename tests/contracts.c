@@ -152,7 +152,7 @@ static void stock_ran(void)
 
 static void test_rules(void)
 {
-    static const uint32_t seconds[SKIP_CHOICES] = {0, 5, 10, 15, 30};
+    static const uint32_t seconds[SKIP_CHOICES] = {0, 5, 10, 15, 30, 45, 60, 75, 90};
     for (int32_t choice = 0; choice < SKIP_CHOICES; choice++)
         assert(skip_seconds(choice) == seconds[choice]);
     assert(skip_seconds(-1) == 0 && skip_seconds(SKIP_CHOICES) == 0);
@@ -341,6 +341,7 @@ static void test_descriptor(void)
     }
     // Rows show the short label. The choice screen keeps the declared label.
     assert(!row_label(NULL, 0) && !strcmp(row_label(NULL, 4), "30s"));
+    assert(!strcmp(row_label(NULL, 8), "90s"));
     for (uint32_t i = 0; i < d->setting_count; i++)
         assert(!strcmp(d->settings[i].labels[0], "Default"));
     assert(!row_label(NULL, SKIP_CHOICES));

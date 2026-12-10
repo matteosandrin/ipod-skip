@@ -12,7 +12,7 @@ enum {
     SKIP_KIND_AUDIOBOOK = 0x8,
     // Movie, music video, TV show and rental. These play in the video player.
     SKIP_KIND_VIDEO = 0x8062,
-    SKIP_CHOICES = 5,
+    SKIP_CHOICES = 9,
 };
 
 // The kinds of track that skip. Each has its own Next and Previous settings.
@@ -24,7 +24,7 @@ enum skip_group {
 
 // The skip of each choice of a button setting, in seconds.
 // Choice 0 keeps the stock track change.
-static const uint8_t skip_choice_seconds[SKIP_CHOICES] = {0, 5, 10, 15, 30};
+static const uint8_t skip_choice_seconds[SKIP_CHOICES] = {0, 5, 10, 15, 30, 45, 60, 75, 90};
 
 static inline uint32_t skip_seconds(int32_t choice)
 {

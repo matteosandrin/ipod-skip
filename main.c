@@ -26,20 +26,25 @@ enum {
 };
 
 // The four settings share the labels. The captions tell what "Default" does.
-static const char *const choice_labels[] = {"Default", "5 Seconds", "10 Seconds", "15 Seconds",
-                                            "30 Seconds"};
+static const char *const choice_labels[] = {"Default",    "5 Seconds",  "10 Seconds",
+                                            "15 Seconds", "30 Seconds", "45 Seconds",
+                                            "60 Seconds", "75 Seconds", "90 Seconds"};
 static const char *const podcast_next_captions[] = {
-    "Go to the Next Track", "Skip Ahead 5 Seconds", "Skip Ahead 10 Seconds",
-    "Skip Ahead 15 Seconds", "Skip Ahead 30 Seconds"};
+    "Go to the Next Track",  "Skip Ahead 5 Seconds",  "Skip Ahead 10 Seconds",
+    "Skip Ahead 15 Seconds", "Skip Ahead 30 Seconds", "Skip Ahead 45 Seconds",
+    "Skip Ahead 60 Seconds", "Skip Ahead 75 Seconds", "Skip Ahead 90 Seconds"};
 static const char *const podcast_previous_captions[] = {
     "Restart or Go to the Previous Track", "Go Back 5 Seconds", "Go Back 10 Seconds",
-    "Go Back 15 Seconds", "Go Back 30 Seconds"};
+    "Go Back 15 Seconds", "Go Back 30 Seconds", "Go Back 45 Seconds",
+    "Go Back 60 Seconds", "Go Back 75 Seconds", "Go Back 90 Seconds"};
 static const char *const audiobook_next_captions[] = {
-    "Go to the Next Chapter", "Skip Ahead 5 Seconds", "Skip Ahead 10 Seconds",
-    "Skip Ahead 15 Seconds", "Skip Ahead 30 Seconds"};
+    "Go to the Next Chapter", "Skip Ahead 5 Seconds",  "Skip Ahead 10 Seconds",
+    "Skip Ahead 15 Seconds",  "Skip Ahead 30 Seconds", "Skip Ahead 45 Seconds",
+    "Skip Ahead 60 Seconds",  "Skip Ahead 75 Seconds", "Skip Ahead 90 Seconds"};
 static const char *const audiobook_previous_captions[] = {
     "Restart or Go to the Previous Chapter", "Go Back 5 Seconds", "Go Back 10 Seconds",
-    "Go Back 15 Seconds", "Go Back 30 Seconds"};
+    "Go Back 15 Seconds", "Go Back 30 Seconds", "Go Back 45 Seconds",
+    "Go Back 60 Seconds", "Go Back 75 Seconds", "Go Back 90 Seconds"};
 _Static_assert(RV_COUNT(choice_labels) == SKIP_CHOICES, "a label for each choice");
 _Static_assert(RV_COUNT(podcast_next_captions) == SKIP_CHOICES, "a caption for each choice");
 _Static_assert(RV_COUNT(podcast_previous_captions) == SKIP_CHOICES, "a caption for each choice");
@@ -47,7 +52,8 @@ _Static_assert(RV_COUNT(audiobook_next_captions) == SKIP_CHOICES, "a caption for
 _Static_assert(RV_COUNT(audiobook_previous_captions) == SKIP_CHOICES,
                "a caption for each choice");
 // The narrow rows show the skip as "30s". NULL keeps the declared label.
-static const char *const row_labels[] = {NULL, "5s", "10s", "15s", "30s"};
+static const char *const row_labels[] = {NULL, "5s", "10s", "15s", "30s",
+                                         "45s", "60s", "75s", "90s"};
 _Static_assert(RV_COUNT(row_labels) == SKIP_CHOICES, "a row label for each choice");
 
 // Rows ask for this label. The choice screen keeps the declared labels.

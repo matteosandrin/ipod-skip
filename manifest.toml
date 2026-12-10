@@ -1,6 +1,6 @@
 id = "skip"
 name = "Skip"
-description = "Make Next and Previous skip ahead or back 5, 10, 15 or 30 seconds in a podcast episode or an audiobook."
+description = "Make Next and Previous skip ahead or back 5, 10, 15, 30, 45, 60, 75 or 90 seconds in a podcast or an audiobook."
 version = "0.1.0"
 author = "Matteo Sandrin"
 license = "GPL-3.0-only"

@@ -1,13 +1,13 @@
 # Skip
 
-Changes what the Next and Previous buttons do on Now Playing while an audio podcast episode or an audiobook plays. Each button can keep its stock track or chapter change, or skip 5, 10, 15 or 30 seconds, ahead for Next and back for Previous. Podcasts and audiobooks have their own settings, and the two buttons have their own setting in each.
+Changes what the Next and Previous buttons do on Now Playing while an audio podcast episode or an audiobook plays. Each button can keep its stock track or chapter change, or skip 5, 10, 15, 30, 45, 60, 75 or 90 seconds, ahead for Next and back for Previous. Podcasts and audiobooks have their own settings, and the two buttons have their own setting in each.
 
 | Setting | Choices | Default |
 |---|---|---|
-| Settings > Skip > Podcasts > Next | Default (Next Track), 5, 10, 15 or 30 Seconds | Default |
-| Settings > Skip > Podcasts > Previous | Default (Previous Track), 5, 10, 15 or 30 Seconds | Default |
-| Settings > Skip > Audiobooks > Next | Default (Next Chapter), 5, 10, 15 or 30 Seconds | Default |
-| Settings > Skip > Audiobooks > Previous | Default (Previous Chapter), 5, 10, 15 or 30 Seconds | Default |
+| Settings > Skip > Podcasts > Next | Default (Next Track), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
+| Settings > Skip > Podcasts > Previous | Default (Previous Track), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
+| Settings > Skip > Audiobooks > Next | Default (Next Chapter), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
+| Settings > Skip > Audiobooks > Previous | Default (Previous Chapter), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
 
 Default is the stock action. On the choice screen, the pane tells what it does, such as "Go to the Next Track". The rows show a skip as "30s", and the choice screen shows "30 Seconds".
 
