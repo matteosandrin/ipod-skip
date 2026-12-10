@@ -15,7 +15,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 sdk = Path(sys.argv[1] if len(sys.argv) > 1 else root.parent / "sdk").resolve()
-with tempfile.TemporaryDirectory(prefix="podcast-skip-tests-") as name:
+with tempfile.TemporaryDirectory(prefix="skip-tests-") as name:
     work = Path(name)
     # Make the MediaItem layout wide enough for host pointers.
     header = (sdk / "osos-2.0.5.h").read_text()
@@ -52,4 +52,4 @@ with tempfile.TemporaryDirectory(prefix="podcast-skip-tests-") as name:
         check=True,
     )
     subprocess.run([str(executable)], check=True)
-print("Podcast Skip contracts passed")
+print("Skip contracts passed")

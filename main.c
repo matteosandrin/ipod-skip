@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Podcast Skip: on Now Playing, Next and Previous can skip ahead or back in
+// Skip: on Now Playing, Next and Previous can skip ahead or back in
 // an audio podcast episode or an audiobook by a set time, in place of a track
 // or chapter change.
 // The Now Playing layouts bind the two buttons to the actions "NextTrack"
@@ -17,7 +17,6 @@
 #include "rv_ui.h"
 
 enum {
-    // Keys 1 and 2 are the podcast settings of version 0.1.0. Keep them.
     KEY_PODCAST_NEXT = 1,
     KEY_PODCAST_PREVIOUS = 2,
     KEY_AUDIOBOOK_NEXT = 3,
@@ -130,8 +129,8 @@ static const struct rv_row skip_rows[] = {
 };
 
 static const struct rv_pane skip_panes[] = {
-    {.caption = "Skip Within Episodes", .bitmap = RV_BITMAP("settings-podcast-skip")},
-    {.caption = "Skip Within Audiobooks", .bitmap = RV_BITMAP("settings-podcast-skip")},
+    {.caption = "Skip Within Episodes", .bitmap = RV_BITMAP("settings-skip")},
+    {.caption = "Skip Within Audiobooks", .bitmap = RV_BITMAP("settings-skip")},
 };
 _Static_assert(RV_COUNT(skip_panes) == RV_COUNT(skip_rows), "a pane for each row");
 
@@ -141,8 +140,8 @@ static const struct rv_row podcast_rows[] = {
 };
 
 static const struct rv_pane podcast_panes[] = {
-    {.caption_setting = KEY_PODCAST_NEXT, .bitmap = RV_BITMAP("settings-podcast-skip")},
-    {.caption_setting = KEY_PODCAST_PREVIOUS, .bitmap = RV_BITMAP("settings-podcast-skip")},
+    {.caption_setting = KEY_PODCAST_NEXT, .bitmap = RV_BITMAP("settings-skip")},
+    {.caption_setting = KEY_PODCAST_PREVIOUS, .bitmap = RV_BITMAP("settings-skip")},
 };
 _Static_assert(RV_COUNT(podcast_panes) == RV_COUNT(podcast_rows), "a pane for each row");
 
@@ -152,8 +151,8 @@ static const struct rv_row audiobook_rows[] = {
 };
 
 static const struct rv_pane audiobook_panes[] = {
-    {.caption_setting = KEY_AUDIOBOOK_NEXT, .bitmap = RV_BITMAP("settings-podcast-skip")},
-    {.caption_setting = KEY_AUDIOBOOK_PREVIOUS, .bitmap = RV_BITMAP("settings-podcast-skip")},
+    {.caption_setting = KEY_AUDIOBOOK_NEXT, .bitmap = RV_BITMAP("settings-skip")},
+    {.caption_setting = KEY_AUDIOBOOK_PREVIOUS, .bitmap = RV_BITMAP("settings-skip")},
 };
 _Static_assert(RV_COUNT(audiobook_panes) == RV_COUNT(audiobook_rows), "a pane for each row");
 
@@ -166,7 +165,7 @@ static const struct rv_screen screens[] = {
 static const struct rv_menu_entry entries[] = {
     RV_MENU_ENTRY(RV_MENU_SETTINGS, RV_SETTINGS_AUDIOBOOKS, RV_ROW_PUSH("Skip", "skip"),
                   .pane = RV_PANE(.caption = "Podcasts and Audiobooks",
-                                  .bitmap = RV_BITMAP("settings-podcast-skip"))),
+                                  .bitmap = RV_BITMAP("settings-skip"))),
 };
 
 static const struct rv_descriptor extension = {

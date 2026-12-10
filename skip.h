@@ -3,8 +3,8 @@
 // The skip rules that do not need Apple code.
 // The host tests compile this file as it is.
 
-#ifndef PODCAST_SKIP_H
-#define PODCAST_SKIP_H
+#ifndef SKIP_H
+#define SKIP_H
 #include <stdint.h>
 
 enum {

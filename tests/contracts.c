@@ -339,8 +339,6 @@ static void test_descriptor(void)
         assert(d->settings[i].label_count == SKIP_CHOICES);
         assert(d->settings[i].label_text == row_label);
     }
-    // The podcast keys of version 0.1.0 keep their stored values.
-    assert(KEY_PODCAST_NEXT == 1 && KEY_PODCAST_PREVIOUS == 2);
     // Rows show the short label. The choice screen keeps the declared label.
     assert(!row_label(NULL, 0) && !strcmp(row_label(NULL, 4), "30s"));
     for (uint32_t i = 0; i < d->setting_count; i++)

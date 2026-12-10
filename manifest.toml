@@ -1,5 +1,5 @@
-id = "podcast-skip"
-name = "Podcast Skip"
+id = "skip"
+name = "Skip"
 description = "Make Next and Previous skip ahead or back 5, 10, 15 or 30 seconds in a podcast episode or an audiobook."
 version = "0.1.0"
 author = "Matteo Sandrin"
@@ -13,6 +13,6 @@ name = "main"
 trigger = "always"
 
 [[asset]]
-name = "settings-podcast-skip"
-file = "assets/settings-podcast-skip.png"
+name = "settings-skip"
+file = "assets/settings-skip.png"
 kind = "icon"
