@@ -36,6 +36,16 @@ _Static_assert(RV_COUNT(next_labels) == SKIP_CHOICES, "a label for each choice")
 _Static_assert(RV_COUNT(next_captions) == SKIP_CHOICES, "a caption for each choice");
 _Static_assert(RV_COUNT(previous_labels) == SKIP_CHOICES, "a label for each choice");
 _Static_assert(RV_COUNT(previous_captions) == SKIP_CHOICES, "a caption for each choice");
+// The narrow rows show the skip as "30s". NULL keeps the declared label.
+static const char *const row_labels[] = {NULL, "5s", "10s", "15s", "30s"};
+_Static_assert(RV_COUNT(row_labels) == SKIP_CHOICES, "a row label for each choice");
+
+// Rows ask for this label. The choice screen keeps the declared labels.
+static const char *row_label(const struct rv_context *ctx, uint32_t value)
+{
+    (void)ctx;
+    return value < SKIP_CHOICES ? row_labels[value] : NULL;
+}
 
 static rv_extension_handle self;
 
@@ -87,14 +97,15 @@ static const struct rv_hook hooks[] = {
 };
 
 static const struct rv_setting settings[] = {
-    RV_SETTING_CHOICE(KEY_NEXT, "Next Button", 0, next_labels, .captions = next_captions),
-    RV_SETTING_CHOICE(KEY_PREVIOUS, "Previous Button", 0, previous_labels,
-                      .captions = previous_captions),
+    RV_SETTING_CHOICE(KEY_NEXT, "Next", 0, next_labels, .captions = next_captions,
+                      .label_text = row_label),
+    RV_SETTING_CHOICE(KEY_PREVIOUS, "Previous", 0, previous_labels,
+                      .captions = previous_captions, .label_text = row_label),
 };
 
 static const struct rv_row rows[] = {
-    RV_ROW_SETTING("Next Button", KEY_NEXT, .id = "next"),
-    RV_ROW_SETTING("Previous Button", KEY_PREVIOUS, .id = "previous"),
+    RV_ROW_SETTING("Next", KEY_NEXT, .id = "next"),
+    RV_ROW_SETTING("Previous", KEY_PREVIOUS, .id = "previous"),
 };
 
 static const struct rv_pane panes[] = {

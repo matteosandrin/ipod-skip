@@ -4,8 +4,8 @@ Changes what the Next and Previous buttons do on Now Playing while an audio podc
 
 | Setting | Choices | Default |
 |---|---|---|
-| Settings > Podcast Skip > Next Button | Next Track, 5, 10, 15 or 30 Seconds | Next Track |
-| Settings > Podcast Skip > Previous Button | Previous Track, 5, 10, 15 or 30 Seconds | Previous Track |
+| Settings > Podcast Skip > Next | Next Track, 5, 10, 15 or 30 Seconds | Next Track |
+| Settings > Podcast Skip > Previous | Previous Track, 5, 10, 15 or 30 Seconds | Previous Track |
 
 Details:
 
@@ -19,7 +19,7 @@ Details:
 |---|---|
 | Default | on, with both buttons on their stock actions |
 | Memory | image only |
-| Settings | Next Button, Previous Button |
+| Settings | Next, Previous |
 
 ## How the buttons change
 
