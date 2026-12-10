@@ -4,7 +4,8 @@ description = "Make Next and Previous skip ahead or back 5, 10, 15, 30, 45, 60, 
 version = "0.1.0"
 author = "Matteo Sandrin"
 license = "GPL-3.0-only"
-api = "2.4"
+repository = "https://github.com/matteosandrin/ipod-skip"
+api = "2.6"
 stability = "beta"
 category = "media"
 

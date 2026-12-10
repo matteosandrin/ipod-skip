@@ -48,10 +48,10 @@ make all
 
 The Makefile uses the SDK in `sdk/` and `arm-none-eabi-` by default. Set `SDK=` or `CROSS_COMPILE=` to use others.
 
-Use the SDK of the RepriseOS release that the iPod runs: a package from a newer SDK does not load. The manifest's `api = "2.4"` is for RepriseOS 0.5.0 and 0.5.1. `sdk/` is not in git. To make it again:
+Use the SDK of the RepriseOS release that the iPod runs: a package from a newer SDK does not load. The manifest's `api = "2.6"` is for RepriseOS 0.5.2 and newer. `sdk/` is not in git. To make it again:
 
 ```sh
-git -C /path/to/repriseos archive v0.5.1 rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
+git -C /path/to/repriseos archive v0.5.3 rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
 ```
 
 The package is `build/skip.rvx`. Copy it to `/Reprise/Extensions/` on the iPod, restart, and switch it on in Settings > Extensions.

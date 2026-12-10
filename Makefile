@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 main_SOURCES := main.c
-# sdk/ is the rvx-sdk of RepriseOS v0.5.1, see README.md. Not in git.
+# sdk/ is the rvx-sdk of RepriseOS v0.5.3, see README.md. Not in git.
 SDK ?= sdk
 CROSS_COMPILE ?= arm-none-eabi-
 # The SDK needs Python 3.11 or newer (tomllib). Use the first python3 that has it.
