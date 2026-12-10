@@ -1,44 +1,32 @@
 # Skip
 
-Changes what the Next and Previous buttons do on Now Playing while an audio podcast episode or an audiobook plays. Each button can keep its stock track or chapter change, or skip 5, 10, 15, 30, 45, 60, 75 or 90 seconds, ahead for Next and back for Previous. Podcasts and audiobooks have their own settings, and the two buttons have their own setting in each.
+Skip turns the Next and Previous buttons on your iPod Classic into skip-ahead and skip-back buttons while a podcast or audiobook plays.
 
-| Setting | Choices | Default |
-|---|---|---|
-| Settings > Skip > Podcasts > Next | Default (Next Track), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
-| Settings > Skip > Podcasts > Previous | Default (Previous Track), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
-| Settings > Skip > Audiobooks > Next | Default (Next Chapter), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
-| Settings > Skip > Audiobooks > Previous | Default (Previous Chapter), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
+![The Next choices: Default and 5 to 90 Seconds, with 30 Seconds highlighted](screenshots/choices.png)
 
-Default is the stock action. On the choice screen, the pane tells what it does, such as "Go to the Next Track". The rows and the choice screen show a skip as "30 Seconds".
+Skip is an extension for [RepriseOS](https://github.com/RepriseOS/repriseos), a custom firmware
+for the iPod Classic. RepriseOS keeps Apple's own iPod software and look, and lets you add features to it with extensions like this one.
 
-Details:
+## Install
 
-- Only audio podcast episodes and audiobooks skip. Music, iTunes U, video podcasts and other videos keep the stock buttons.
-- A track that is both a podcast and an audiobook uses the podcast settings.
-- A skip ahead that reaches the end of the track runs the stock Next action, as the end of the track does.
-- A skip back stops at the start of the track. A skip can cross a chapter mark.
-- A press and hold still fast-forwards or rewinds.
-- Next Track and Previous Track are the stock actions: Previous goes back to the start of the episode, or to the previous track near its start.
-- Next Chapter and Previous Chapter are also the stock actions. In an audiobook with chapters, the stock `NextTrack` and `PrevTrack` change the chapter. In an audiobook without chapters, they change the track.
+1. Install RepriseOS with the [RepriseOS Installer](https://repriseos.com/download/).
+2. Connect your iPod and choose **Manage extensions** in the installer. Find Skip in the catalog and install it.
+3. Choose **Restart iPod**.
 
-| | |
-|---|---|
-| Default | on, with all buttons on their stock actions |
-| Memory | image only |
-| Settings | Podcasts: Next, Previous. Audiobooks: Next, Previous |
+To install by hand, copy `skip.rvx` from the [latest release](https://github.com/matteosandrin/ipod-skip/releases/latest) to `/Reprise/Extensions/` on the iPod, then eject and restart it.
 
-## How the buttons change
+## Set it up
 
-In firmware 2.0.5, only the Now Playing layouts bind Next and Previous to a track change: a press sends the action `NextTrack` or `PrevTrack` to the Now Playing controller. Other screens use the two buttons for their own controls, or not at all. The extension filters the actions of that controller:
+Go to **Settings > Skip**. Podcasts and audiobooks have separate settings, and each has a setting for Next and one for Previous.
 
-| Site | Use |
-|---|---|
-| `NowPlaying_Action_slot` | `NextTrack` and `PrevTrack`: in an audio podcast episode or an audiobook, a seek of the player in place of the track or chapter change |
-| `NowPlaying_SecondaryAction_slot` | the same, for the other Now Playing controller class that uses Apple's handler |
+For each button, choose 5, 10, 15, 30, 45, 60, 75 or 90 seconds, or **Default** to keep what the button normally does. All buttons start on Default, so Skip changes nothing until you choose a time.
 
-Both are named, shared sites, so the extension needs no raw site. The seek is `MediaPlayer_Seek` with the player locked, as in Chapter Menu. The track kind is `MediaRecord_media_kind` of the playing item: the podcast or audiobook bit, without a video bit.
+## Good to know
 
-In 2.0.5 the stock `NextTrack` handler (`NowPlaying_HandleNextTrack`, `0x0820dae8`) calls the same player method as `NextChapter` (`0x0820cc0c`): vtable `+0xc0` with mode 2. So the audio Now Playing goes to the next chapter of an audiobook through `NextTrack`, and the same filter covers audiobooks.
+- Skip only changes the buttons on the Now Playing screen, and only for audio podcasts and audiobooks. Music, videos, video podcasts and iTunes U keep the usual buttons.
+- Press and hold still fast-forwards or rewinds, as usual.
+- Skipping ahead past the end of an episode goes to the next one. Skipping back stops at the start.
+- If a track counts as both a podcast and an audiobook, it uses the podcast settings.
 
 ## Build
 
@@ -46,17 +34,13 @@ In 2.0.5 the stock `NextTrack` handler (`NowPlaying_HandleNextTrack`, `0x0820dae
 make all
 ```
 
-The Makefile uses the SDK in `sdk/` and `arm-none-eabi-` by default. Set `SDK=` or `CROSS_COMPILE=` to use others.
+The package is `build/skip.rvx`. The Makefile uses the SDK in `sdk/` and `arm-none-eabi-` tools by default. Set `SDK=` or `CROSS_COMPILE=` to use others. The SDK needs Python 3.11 or newer.
 
-Use the SDK of the RepriseOS release that the iPod runs: a package from a newer SDK does not load. The manifest's `api = "2.6"` is for RepriseOS 0.5.2 and newer. `sdk/` is not in git. To make it again:
+`sdk/` is not in git. Use the `rvx-sdk` of the RepriseOS release that runs on the iPod, because a package built with a newer SDK does not load. `api = "2.6"` needs RepriseOS 0.5.2 or newer. To get the SDK of v0.5.3:
 
 ```sh
 git -C /path/to/repriseos archive v0.5.3 rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
 ```
-
-The package is `build/skip.rvx`. Copy it to `/Reprise/Extensions/` on the iPod, restart, and switch it on in Settings > Extensions.
-
-This extension was called Podcast Skip, with the id `podcast-skip`. The core keeps settings under the id, so the old settings do not carry over. Delete `/Reprise/Extensions/podcast-skip.rvx` from the iPod, or the two extensions both filter Next and Previous.
 
 ## Tests
 
@@ -64,8 +48,4 @@ This extension was called Podcast Skip, with the id `podcast-skip`. The core kee
 python3 tests/run.py
 ```
 
-The tests build `main.c` for the host against a fake player. They check the skip rules, which tracks skip, the four settings and that every other action stays stock. Set `SANITIZE=undefined` on a machine where the address sanitizer does not start.
-
-## Icon
-
-`assets/settings-skip.svg` is the silhouette. Make the PNG with `tools/settings_icon.py` of the RepriseOS repository.
+The tests build `main.c` for the host against a fake player. They check the skip rules, which tracks skip, the four settings, and that every other action stays stock. Set `SANITIZE=undefined` on a machine where the address sanitizer does not start.
