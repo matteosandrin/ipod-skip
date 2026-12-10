@@ -51,18 +51,6 @@ _Static_assert(RV_COUNT(podcast_previous_captions) == SKIP_CHOICES, "a caption f
 _Static_assert(RV_COUNT(audiobook_next_captions) == SKIP_CHOICES, "a caption for each choice");
 _Static_assert(RV_COUNT(audiobook_previous_captions) == SKIP_CHOICES,
                "a caption for each choice");
-// The narrow rows show the skip as "30s". NULL keeps the declared label.
-static const char *const row_labels[] = {NULL, "5s", "10s", "15s", "30s",
-                                         "45s", "60s", "75s", "90s"};
-_Static_assert(RV_COUNT(row_labels) == SKIP_CHOICES, "a row label for each choice");
-
-// Rows ask for this label. The choice screen keeps the declared labels.
-static const char *row_label(const struct rv_context *ctx, uint32_t value)
-{
-    (void)ctx;
-    return value < SKIP_CHOICES ? row_labels[value] : NULL;
-}
-
 static rv_extension_handle self;
 
 // Seeks the episode or audiobook in the player. Returns 0 when the player has
@@ -120,13 +108,13 @@ static const struct rv_hook hooks[] = {
 
 static const struct rv_setting settings[] = {
     RV_SETTING_CHOICE(KEY_PODCAST_NEXT, "Next", 0, choice_labels,
-                      .captions = podcast_next_captions, .label_text = row_label),
+                      .captions = podcast_next_captions),
     RV_SETTING_CHOICE(KEY_PODCAST_PREVIOUS, "Previous", 0, choice_labels,
-                      .captions = podcast_previous_captions, .label_text = row_label),
+                      .captions = podcast_previous_captions),
     RV_SETTING_CHOICE(KEY_AUDIOBOOK_NEXT, "Next", 0, choice_labels,
-                      .captions = audiobook_next_captions, .label_text = row_label),
+                      .captions = audiobook_next_captions),
     RV_SETTING_CHOICE(KEY_AUDIOBOOK_PREVIOUS, "Previous", 0, choice_labels,
-                      .captions = audiobook_previous_captions, .label_text = row_label),
+                      .captions = audiobook_previous_captions),
 };
 
 static const struct rv_row skip_rows[] = {

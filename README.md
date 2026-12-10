@@ -9,7 +9,7 @@ Changes what the Next and Previous buttons do on Now Playing while an audio podc
 | Settings > Skip > Audiobooks > Next | Default (Next Chapter), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
 | Settings > Skip > Audiobooks > Previous | Default (Previous Chapter), 5, 10, 15, 30, 45, 60, 75 or 90 Seconds | Default |
 
-Default is the stock action. On the choice screen, the pane tells what it does, such as "Go to the Next Track". The rows show a skip as "30s", and the choice screen shows "30 Seconds".
+Default is the stock action. On the choice screen, the pane tells what it does, such as "Go to the Next Track". The rows and the choice screen show a skip as "30 Seconds".
 
 Details:
 

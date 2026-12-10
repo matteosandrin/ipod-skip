@@ -337,14 +337,12 @@ static void test_descriptor(void)
         assert(d->settings[i].key == KEY_PODCAST_NEXT + i);
         assert(d->settings[i].fallback == 0 && d->settings[i].maximum == SKIP_CHOICES - 1);
         assert(d->settings[i].label_count == SKIP_CHOICES);
-        assert(d->settings[i].label_text == row_label);
+        assert(!d->settings[i].label_text);
     }
-    // Rows show the short label. The choice screen keeps the declared label.
-    assert(!row_label(NULL, 0) && !strcmp(row_label(NULL, 4), "30s"));
-    assert(!strcmp(row_label(NULL, 8), "90s"));
-    for (uint32_t i = 0; i < d->setting_count; i++)
+    for (uint32_t i = 0; i < d->setting_count; i++) {
         assert(!strcmp(d->settings[i].labels[0], "Default"));
-    assert(!row_label(NULL, SKIP_CHOICES));
+        assert(!strcmp(d->settings[i].labels[8], "90 Seconds"));
+    }
 }
 
 int main(void)
