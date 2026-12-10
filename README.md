@@ -1,25 +1,31 @@
 # Podcast Skip
 
-Changes what the Next and Previous buttons do on Now Playing while an audio podcast episode plays. Each button can keep its stock track change or skip 5, 10, 15 or 30 seconds, ahead for Next and back for Previous. The two buttons have their own setting.
+Changes what the Next and Previous buttons do on Now Playing while an audio podcast episode or an audiobook plays. Each button can keep its stock track or chapter change, or skip 5, 10, 15 or 30 seconds, ahead for Next and back for Previous. Podcasts and audiobooks have their own settings, and the two buttons have their own setting in each.
 
 | Setting | Choices | Default |
 |---|---|---|
-| Settings > Podcast Skip > Next | Next Track, 5, 10, 15 or 30 Seconds | Next Track |
-| Settings > Podcast Skip > Previous | Previous Track, 5, 10, 15 or 30 Seconds | Previous Track |
+| Settings > Skip > Podcasts > Next | Default (Next Track), 5, 10, 15 or 30 Seconds | Default |
+| Settings > Skip > Podcasts > Previous | Default (Previous Track), 5, 10, 15 or 30 Seconds | Default |
+| Settings > Skip > Audiobooks > Next | Default (Next Chapter), 5, 10, 15 or 30 Seconds | Default |
+| Settings > Skip > Audiobooks > Previous | Default (Previous Chapter), 5, 10, 15 or 30 Seconds | Default |
+
+Default is the stock action. On the choice screen, the pane tells what it does, such as "Go to the Next Track". The rows show a skip as "30s", and the choice screen shows "30 Seconds".
 
 Details:
 
-- Only audio podcast episodes skip. Music, audiobooks, iTunes U, video podcasts and other videos keep the stock buttons.
-- A skip ahead that reaches the end of the episode goes to the next track, as the end of the episode does.
-- A skip back stops at the start of the episode.
+- Only audio podcast episodes and audiobooks skip. Music, iTunes U, video podcasts and other videos keep the stock buttons.
+- A track that is both a podcast and an audiobook uses the podcast settings.
+- A skip ahead that reaches the end of the track runs the stock Next action, as the end of the track does.
+- A skip back stops at the start of the track. A skip can cross a chapter mark.
 - A press and hold still fast-forwards or rewinds.
 - Next Track and Previous Track are the stock actions: Previous goes back to the start of the episode, or to the previous track near its start.
+- Next Chapter and Previous Chapter are also the stock actions. In an audiobook with chapters, the stock `NextTrack` and `PrevTrack` change the chapter. In an audiobook without chapters, they change the track.
 
 | | |
 |---|---|
-| Default | on, with both buttons on their stock actions |
+| Default | on, with all buttons on their stock actions |
 | Memory | image only |
-| Settings | Next, Previous |
+| Settings | Podcasts: Next, Previous. Audiobooks: Next, Previous |
 
 ## How the buttons change
 
@@ -27,10 +33,12 @@ In firmware 2.0.5, only the Now Playing layouts bind Next and Previous to a trac
 
 | Site | Use |
 |---|---|
-| `NowPlaying_Action_slot` | `NextTrack` and `PrevTrack`: in an audio podcast episode, a seek of the player in place of the track change |
+| `NowPlaying_Action_slot` | `NextTrack` and `PrevTrack`: in an audio podcast episode or an audiobook, a seek of the player in place of the track or chapter change |
 | `NowPlaying_SecondaryAction_slot` | the same, for the other Now Playing controller class that uses Apple's handler |
 
-Both are named, shared sites, so the extension needs no raw site. The seek is `MediaPlayer_Seek` with the player locked, as in Chapter Menu. The track kind is `MediaRecord_media_kind` of the playing item: the podcast bit, without a video bit.
+Both are named, shared sites, so the extension needs no raw site. The seek is `MediaPlayer_Seek` with the player locked, as in Chapter Menu. The track kind is `MediaRecord_media_kind` of the playing item: the podcast or audiobook bit, without a video bit.
+
+In 2.0.5 the stock `NextTrack` handler (`NowPlaying_HandleNextTrack`, `0x0820dae8`) calls the same player method as `NextChapter` (`0x0820cc0c`): vtable `+0xc0` with mode 2. So the audio Now Playing goes to the next chapter of an audiobook through `NextTrack`, and the same filter covers audiobooks.
 
 ## Build
 
@@ -54,7 +62,7 @@ The package is `build/podcast-skip.rvx`. Copy it to `/Reprise/Extensions/` on th
 python3 tests/run.py
 ```
 
-The tests build `main.c` for the host against a fake player. They check the skip rules, which tracks skip, the two settings and that every other action stays stock. Set `SANITIZE=undefined` on a machine where the address sanitizer does not start.
+The tests build `main.c` for the host against a fake player. They check the skip rules, which tracks skip, the four settings and that every other action stays stock. Set `SANITIZE=undefined` on a machine where the address sanitizer does not start.
 
 ## Icon
 

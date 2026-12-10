@@ -8,12 +8,12 @@
 #include "../main.c"
 
 // The settings of the extension, by key.
-static int32_t setting[3];
+static int32_t setting[5];
 
 int32_t(rv_setting_get_int)(rv_extension_handle handle, uint16_t key)
 {
     assert(handle == self);
-    assert(key == KEY_NEXT || key == KEY_PREVIOUS);
+    assert(key >= KEY_PODCAST_NEXT && key <= KEY_AUDIOBOOK_PREVIOUS);
     return setting[key];
 }
 
@@ -157,14 +157,18 @@ static void test_rules(void)
         assert(skip_seconds(choice) == seconds[choice]);
     assert(skip_seconds(-1) == 0 && skip_seconds(SKIP_CHOICES) == 0);
 
-    assert(skip_kind(MediaKind_Podcast));
-    assert(skip_kind(MediaKind_Podcast | MediaKind_Audiobook));
-    assert(!skip_kind(MediaKind_Music) && !skip_kind(MediaKind_Audiobook));
-    assert(!skip_kind(MediaKind_ITunesU));
-    assert(!skip_kind(MediaKind_Podcast | MediaKind_Movie));
-    assert(!skip_kind(MediaKind_Podcast | MediaKind_MusicVideo));
-    assert(!skip_kind(MediaKind_Podcast | MediaKind_TVShow));
-    assert(!skip_kind(MediaKind_Podcast | MediaKind_Rental));
+    assert(skip_kind(MediaKind_Podcast) == SKIP_GROUP_PODCAST);
+    assert(skip_kind(MediaKind_Podcast | MediaKind_Audiobook) == SKIP_GROUP_PODCAST);
+    assert(skip_kind(MediaKind_Audiobook) == SKIP_GROUP_AUDIOBOOK);
+    assert(skip_kind(MediaKind_Music) == SKIP_GROUP_NONE);
+    assert(skip_kind(MediaKind_ITunesU) == SKIP_GROUP_NONE);
+    assert(skip_kind(0) == SKIP_GROUP_NONE);
+    static const uint32_t videos[] = {MediaKind_Movie, MediaKind_MusicVideo, MediaKind_TVShow,
+                                      MediaKind_Rental};
+    for (size_t i = 0; i < sizeof videos / sizeof videos[0]; i++) {
+        assert(skip_kind(MediaKind_Podcast | videos[i]) == SKIP_GROUP_NONE);
+        assert(skip_kind(MediaKind_Audiobook | videos[i]) == SKIP_GROUP_NONE);
+    }
 
     uint32_t target = 7;
     assert(skip_target(60000, 600000, 30000, 1, &target) && target == 90000);
@@ -184,21 +188,31 @@ static void test_rules(void)
     assert(skip_target(0, 0, 30000, 0, &target) && target == 0);
 }
 
+static void set_all(int32_t choice)
+{
+    for (int key = KEY_PODCAST_NEXT; key <= KEY_AUDIOBOOK_PREVIOUS; key++)
+        setting[key] = choice;
+}
+
 static void test_stock_by_default(void)
 {
-    setting[KEY_NEXT] = setting[KEY_PREVIOUS] = 0;
-    load(MediaKind_Podcast, 60000, 600000);
-    assert(press("NextTrack", 0) == 1);
-    stock_ran();
-    load(MediaKind_Podcast, 60000, 600000);
-    assert(press("PrevTrack", 0) == 1);
-    stock_ran();
+    set_all(0);
+    static const uint32_t kinds[] = {MediaKind_Podcast, MediaKind_Audiobook};
+    for (size_t i = 0; i < sizeof kinds / sizeof kinds[0]; i++) {
+        load(kinds[i], 60000, 600000);
+        assert(press("NextTrack", 0) == 1);
+        stock_ran();
+        load(kinds[i], 60000, 600000);
+        assert(press("PrevTrack", 0) == 1);
+        stock_ran();
+    }
 }
 
 static void test_podcast(void)
 {
-    setting[KEY_NEXT] = 4;     // 30 seconds
-    setting[KEY_PREVIOUS] = 2; // 10 seconds
+    set_all(0);
+    setting[KEY_PODCAST_NEXT] = 4;     // 30 seconds
+    setting[KEY_PODCAST_PREVIOUS] = 2; // 10 seconds
     load(MediaKind_Podcast, 60000, 600000);
     assert(press("NextTrack", 0) == 1);
     sought(90000);
@@ -214,26 +228,68 @@ static void test_podcast(void)
     stock_ran();
 
     // The two buttons have their own settings.
-    setting[KEY_NEXT] = 1;     // 5 seconds
-    setting[KEY_PREVIOUS] = 0; // stock
+    setting[KEY_PODCAST_NEXT] = 1;     // 5 seconds
+    setting[KEY_PODCAST_PREVIOUS] = 0; // stock
     load(MediaKind_Podcast, 60000, 600000);
     press("NextTrack", 0);
     sought(65000);
     load(MediaKind_Podcast, 60000, 600000);
     press("PrevTrack", 0);
     stock_ran();
-    setting[KEY_NEXT] = 3; // 15 seconds
+    setting[KEY_PODCAST_NEXT] = 3; // 15 seconds
     load(MediaKind_Podcast, 60000, 600000);
     press("NextTrack", 0);
     sought(75000);
 }
 
+static void test_audiobook(void)
+{
+    set_all(0);
+    setting[KEY_AUDIOBOOK_NEXT] = 4;     // 30 seconds
+    setting[KEY_AUDIOBOOK_PREVIOUS] = 1; // 5 seconds
+    load(MediaKind_Audiobook, 60000, 3600000);
+    assert(press("NextTrack", 0) == 1);
+    sought(90000);
+    load(MediaKind_Audiobook, 60000, 3600000);
+    assert(press("PrevTrack", 0) == 1);
+    sought(55000);
+    load(MediaKind_Audiobook, 3000, 3600000);
+    press("PrevTrack", 0);
+    sought(0);
+    // The end is near: Next runs the stock action.
+    load(MediaKind_Audiobook, 3590000, 3600000);
+    press("NextTrack", 0);
+    stock_ran();
+    // The audiobook settings do not apply to a podcast.
+    load(MediaKind_Podcast, 60000, 600000);
+    press("NextTrack", 0);
+    stock_ran();
+    load(MediaKind_Podcast, 60000, 600000);
+    press("PrevTrack", 0);
+    stock_ran();
+
+    // The podcast settings do not apply to an audiobook.
+    set_all(0);
+    setting[KEY_PODCAST_NEXT] = 2; // 10 seconds
+    load(MediaKind_Audiobook, 60000, 600000);
+    press("NextTrack", 0);
+    stock_ran();
+    load(MediaKind_Podcast, 60000, 600000);
+    press("NextTrack", 0);
+    sought(70000);
+    // A track with the two bits uses the podcast settings.
+    setting[KEY_AUDIOBOOK_NEXT] = 4;
+    load(MediaKind_Podcast | MediaKind_Audiobook, 60000, 600000);
+    press("NextTrack", 0);
+    sought(70000);
+}
+
 static void test_other_tracks(void)
 {
-    setting[KEY_NEXT] = setting[KEY_PREVIOUS] = 4;
+    set_all(4);
     static const uint32_t kinds[] = {
-        MediaKind_Music, MediaKind_Audiobook, MediaKind_ITunesU,
-        MediaKind_Podcast | MediaKind_Movie, MediaKind_Podcast | MediaKind_TVShow};
+        MediaKind_Music, MediaKind_ITunesU, MediaKind_Podcast | MediaKind_Movie,
+        MediaKind_Podcast | MediaKind_TVShow, MediaKind_Audiobook | MediaKind_Movie};
     for (size_t i = 0; i < sizeof kinds / sizeof kinds[0]; i++) {
         load(kinds[i], 60000, 600000);
         press("NextTrack", 0);
@@ -251,7 +307,7 @@ static void test_other_tracks(void)
 
 static void test_other_actions(void)
 {
-    setting[KEY_NEXT] = setting[KEY_PREVIOUS] = 4;
+    set_all(4);
     // A query only asks: the stock controller answers it.
     load(MediaKind_Podcast, 60000, 600000);
     assert(press("NextTrack", ACTION_QUERY) == 1);
@@ -275,11 +331,21 @@ static void test_descriptor(void)
 {
     const struct rv_descriptor *d = rv_module_entry((rv_extension_handle)&stock);
     assert(self == (rv_extension_handle)&stock);
-    assert(d->size == sizeof *d && d->hook_count == 2 && d->setting_count == 2);
-    assert(d->screen_count == 1 && d->entry_count == 1);
-    assert(d->settings[0].key == KEY_NEXT && d->settings[1].key == KEY_PREVIOUS);
-    assert(d->settings[0].fallback == 0 && d->settings[1].fallback == 0);
-    assert(d->settings[0].maximum == SKIP_CHOICES - 1);
+    assert(d->size == sizeof *d && d->hook_count == 2 && d->setting_count == 4);
+    assert(d->screen_count == 3 && d->entry_count == 1);
+    for (uint32_t i = 0; i < d->setting_count; i++) {
+        assert(d->settings[i].key == KEY_PODCAST_NEXT + i);
+        assert(d->settings[i].fallback == 0 && d->settings[i].maximum == SKIP_CHOICES - 1);
+        assert(d->settings[i].label_count == SKIP_CHOICES);
+        assert(d->settings[i].label_text == row_label);
+    }
+    // The podcast keys of version 0.1.0 keep their stored values.
+    assert(KEY_PODCAST_NEXT == 1 && KEY_PODCAST_PREVIOUS == 2);
+    // Rows show the short label. The choice screen keeps the declared label.
+    assert(!row_label(NULL, 0) && !strcmp(row_label(NULL, 4), "30s"));
+    for (uint32_t i = 0; i < d->setting_count; i++)
+        assert(!strcmp(d->settings[i].labels[0], "Default"));
+    assert(!row_label(NULL, SKIP_CHOICES));
 }
 
 int main(void)
@@ -289,6 +355,7 @@ int main(void)
     test_rules();
     test_stock_by_default();
     test_podcast();
+    test_audiobook();
     test_other_tracks();
     test_other_actions();
     return 0;

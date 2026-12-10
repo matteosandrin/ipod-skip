@@ -9,9 +9,17 @@
 
 enum {
     SKIP_KIND_PODCAST = 0x4,
+    SKIP_KIND_AUDIOBOOK = 0x8,
     // Movie, music video, TV show and rental. These play in the video player.
     SKIP_KIND_VIDEO = 0x8062,
     SKIP_CHOICES = 5,
+};
+
+// The kinds of track that skip. Each has its own Next and Previous settings.
+enum skip_group {
+    SKIP_GROUP_NONE,
+    SKIP_GROUP_PODCAST,
+    SKIP_GROUP_AUDIOBOOK,
 };
 
 // The skip of each choice of a button setting, in seconds.
@@ -25,10 +33,17 @@ static inline uint32_t skip_seconds(int32_t choice)
     return skip_choice_seconds[choice];
 }
 
-// The buttons skip in audio podcast episodes only.
-static inline int skip_kind(uint32_t kind)
+// The buttons skip in audio podcast episodes and audiobooks only. A track
+// with the two bits uses the podcast settings.
+static inline enum skip_group skip_kind(uint32_t kind)
 {
-    return (kind & SKIP_KIND_PODCAST) && !(kind & SKIP_KIND_VIDEO);
+    if (kind & SKIP_KIND_VIDEO)
+        return SKIP_GROUP_NONE;
+    if (kind & SKIP_KIND_PODCAST)
+        return SKIP_GROUP_PODCAST;
+    if (kind & SKIP_KIND_AUDIOBOOK)
+        return SKIP_GROUP_AUDIOBOOK;
+    return SKIP_GROUP_NONE;
 }
 
 // Puts the position to seek to in *target and returns 1. Returns 0 when the
