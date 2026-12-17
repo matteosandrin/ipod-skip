@@ -43,6 +43,26 @@ The package is `build/skip.rvx`. The Makefile uses the SDK in `sdk/` and `arm-no
 git -C /path/to/repriseos archive v0.5.3 rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
 ```
 
+## Release
+
+Bump `version` in `manifest.toml`, then commit and push. Build and test from a clean tree:
+
+```sh
+make clean && make all check
+```
+
+Publish `build/skip.rvx` as a GitHub release, tagged at HEAD. Replace `1.0.0` with the version in `manifest.toml`:
+
+```sh
+gh release create v1.0.0 build/skip.rvx --target "$(git rev-parse HEAD)" --title "Skip 1.0.0" --notes "What changed"
+```
+
+Then get the new tag:
+
+```sh
+git fetch --tags origin
+```
+
 ## Tests
 
 ```sh
