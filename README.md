@@ -23,7 +23,8 @@ For each button, choose 5, 10, 15, 30, 45, 60, 75 or 90 seconds, or **Default** 
 
 ## Good to know
 
-- Skip only changes the buttons on the Now Playing screen, and only for audio podcasts and audiobooks. Music, videos, video podcasts and iTunes U keep the usual buttons.
+- On the iPod, Skip only changes the buttons on the Now Playing screen. It works only for audio podcasts and audiobooks. Music, videos, video podcasts and iTunes U keep the usual buttons.
+- A headphone remote skips too, on all screens: a double click of the center button uses the Next setting, and a triple click uses the Previous setting.
 - Press and hold still fast-forwards or rewinds, as usual.
 - Skipping ahead past the end of an episode goes to the next one. Skipping back stops at the start.
 - If a track counts as both a podcast and an audiobook, it uses the podcast settings.

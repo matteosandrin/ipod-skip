@@ -6,6 +6,8 @@
 // The Now Playing layouts bind the two buttons to the actions "NextTrack"
 // and "PrevTrack". No other screen of firmware 2.0.5 changes the track with
 // them. In a track with chapters, these actions change the chapter.
+// The headphone remote skips too, on all screens: a double click of its center
+// button is Next, a triple click is Previous.
 
 #include "skip.h"
 #include "osos-2.0.5.h"
@@ -101,9 +103,28 @@ static uint32_t action(uintptr_t controller, const char *name, uint32_t argument
     return rv_hook_next(next, controller, (uintptr_t)name, argument, 0, 0, 0);
 }
 
+// The headphone remote sends its clicks to the global controller on all
+// screens. Its handlers call the stock track change here.
+static uint32_t remote_next(uintptr_t controller, const void *next)
+{
+    if (skip(1))
+        return 0;
+    return rv_hook_next(next, controller, 0, 0, 0, 0, 0);
+}
+
+static uint32_t remote_previous(uintptr_t controller, const void *next)
+{
+    if (skip(0))
+        return 0;
+    return rv_hook_next(next, controller, 0, 0, 0, 0, 0);
+}
+
 static const struct rv_hook hooks[] = {
     RV_HOOK_FILTER(RV_SITE_NowPlaying_Action_slot, action),
     RV_HOOK_FILTER(RV_SITE_NowPlaying_SecondaryAction_slot, action),
+    // The [[site]] tables of manifest.toml, in order.
+    RV_HOOK_FILTER(RV_RAW_SITE(0), remote_next),
+    RV_HOOK_FILTER(RV_RAW_SITE(1), remote_previous),
 };
 
 static const struct rv_setting settings[] = {

@@ -327,11 +327,48 @@ static void test_other_actions(void)
     stock_ran();
 }
 
+// The headphone remote: the double and triple click handlers call the stock
+// track change with the controller.
+static void test_remote(void)
+{
+    set_all(0);
+    setting[KEY_PODCAST_NEXT] = 4;     // 30 seconds
+    setting[KEY_PODCAST_PREVIOUS] = 2; // 10 seconds
+    load(MediaKind_Podcast, 60000, 600000);
+    remote_next(0x1234, &stock);
+    sought(90000);
+    load(MediaKind_Podcast, 60000, 600000);
+    remote_previous(0x1234, &stock);
+    sought(50000);
+    // The end is near: the stock next track.
+    load(MediaKind_Podcast, 580000, 600000);
+    remote_next(0x1234, &stock);
+    stock_ran();
+    // Default keeps the stock track change.
+    setting[KEY_AUDIOBOOK_NEXT] = 0;
+    setting[KEY_AUDIOBOOK_PREVIOUS] = 3; // 15 seconds
+    load(MediaKind_Audiobook, 60000, 600000);
+    remote_next(0x1234, &stock);
+    stock_ran();
+    load(MediaKind_Audiobook, 60000, 600000);
+    remote_previous(0x1234, &stock);
+    sought(45000);
+    // Music and nothing in the player keep the stock track change.
+    load(MediaKind_Music, 60000, 600000);
+    remote_next(0x1234, &stock);
+    stock_ran();
+    load(MediaKind_Podcast, 60000, 600000);
+    fake.loaded = 0;
+    remote_previous(0x1234, &stock);
+    stock_ran();
+}
+
 static void test_descriptor(void)
 {
     const struct rv_descriptor *d = rv_module_entry((rv_extension_handle)&stock);
     assert(self == (rv_extension_handle)&stock);
-    assert(d->size == sizeof *d && d->hook_count == 2 && d->setting_count == 4);
+    assert(d->size == sizeof *d && d->hook_count == 4 && d->setting_count == 4);
+    assert(d->hooks[2].site == RV_RAW_SITE(0) && d->hooks[3].site == RV_RAW_SITE(1));
     assert(d->screen_count == 3 && d->entry_count == 1);
     for (uint32_t i = 0; i < d->setting_count; i++) {
         assert(d->settings[i].key == KEY_PODCAST_NEXT + i);
@@ -355,5 +392,6 @@ int main(void)
     test_audiobook();
     test_other_tracks();
     test_other_actions();
+    test_remote();
     return 0;
 }
