@@ -310,9 +310,9 @@ static void test_other_actions(void)
     set_all(4);
     // A query only asks: the stock controller answers it.
     load(MediaKind_Podcast, 60000, 600000);
-    assert(press("NextTrack", ACTION_QUERY) == 1);
+    assert(press("NextTrack", ActionSupportQuery) == 1);
     stock_ran();
-    assert(stock.argument == ACTION_QUERY);
+    assert(stock.argument == ActionSupportQuery);
     static const char *const names[] = {"StartFastForward", "StartRewind", "StopFFRew",
                                         "NextChapter", "PrevChapter", "HandlePlayPause",
                                         "NextTrackX", "Next"};
@@ -377,8 +377,8 @@ static void test_descriptor(void)
         assert(!d->settings[i].label_text);
     }
     for (uint32_t i = 0; i < d->setting_count; i++) {
-        assert(!strcmp(d->settings[i].labels[0], "Default"));
-        assert(!strcmp(d->settings[i].labels[8], "90 Seconds"));
+        assert(d->settings[i].labels[0] == RV_TEXT(default));
+        assert(d->settings[i].labels[8] == RV_TEXT(value_90_seconds));
     }
 }
 

@@ -37,10 +37,10 @@ make all
 
 The package is `build/skip.rvx`. The Makefile uses the SDK in `sdk/` and `arm-none-eabi-` tools by default. Set `SDK=` or `CROSS_COMPILE=` to use others. The SDK needs Python 3.11 or newer.
 
-`sdk/` is not in git. Use the `rvx-sdk` of the RepriseOS release that runs on the iPod, because a package built with a newer SDK does not load. `api = "2.6"` needs RepriseOS 0.5.2 or newer. To get the SDK of v0.5.3:
+`sdk/` is not in git. This source requires the generated firmware bindings and extension API 2.12 or newer. From a current RepriseOS checkout, extract the tested SDK revision.
 
 ```sh
-git -C /path/to/repriseos archive v0.5.3 rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
+git -C /path/to/repriseos archive 04434fc6cae3ed3a83b08ced0488639c419cc27e rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
 ```
 
 ## Release

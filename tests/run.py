@@ -30,8 +30,11 @@ with tempfile.TemporaryDirectory(prefix="skip-tests-") as name:
         re.sub(r"#define (\w+) (0x[0-9a-f]+)", widen, header)
     )
     for file in ("rv_api.h", "rv_libc.h", "rv_media.h", "rv_menus.h", "rv_sites.h",
-                 "rv_ui.h"):
+                 "rv_ui.h", "rv_text.h"):
         (work / file).write_text((sdk / file).read_text())
+    ids = subprocess.check_output([sys.executable, str(sdk / "translations.py"), "header",
+                                   str(root.parent / "translations/en.toml")])
+    (work / "translations.h").write_bytes(re.sub(rb"^__asm__.*$", b"", ids, flags=re.M))
     executable = work / "contracts"
     subprocess.run(
         [
@@ -43,6 +46,7 @@ with tempfile.TemporaryDirectory(prefix="skip-tests-") as name:
             "-g",
             "-fsanitize=" + os.environ.get("SANITIZE", "address,undefined"),
             "-fno-sanitize-recover=undefined",
+            "-include", str(work / "translations.h"),
             "-I",
             str(work),
             str(root / "contracts.c"),

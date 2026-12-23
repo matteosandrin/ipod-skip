@@ -5,7 +5,7 @@ version = "1.0.2"
 author = "Matteo Sandrin"
 license = "GPL-3.0-only"
 repository = "https://github.com/matteosandrin/ipod-skip"
-api = "2.6"
+api = "2.12"
 stability = "beta"
 category = "media"
 
@@ -18,14 +18,14 @@ trigger = "always"
 # double and triple click handlers of GlobalController_HandleAction, 2.0.5.
 [[site]]
 name = "mikey_double_click_next"
-address = 0x081c6334
+address = "SITE_SilverGlobalController_MikeyCenterDoubleClick_HandleNext_call"
 kind = "call"
 expected = 0xebfff59f
 argc = 1
 
 [[site]]
 name = "mikey_triple_click_previous"
-address = 0x081c6364
+address = "SITE_SilverGlobalController_MikeyCenterTripleClick_HandlePrevious_call"
 kind = "call"
 expected = 0xebfffaff
 argc = 1

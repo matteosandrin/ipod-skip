@@ -23,30 +23,28 @@ enum {
     KEY_PODCAST_PREVIOUS = 2,
     KEY_AUDIOBOOK_NEXT = 3,
     KEY_AUDIOBOOK_PREVIOUS = 4,
-    // An action with this argument only asks if the controller has it.
-    ACTION_QUERY = 0xdeadbeef,
 };
 
 // The four settings share the labels. The captions tell what "Default" does.
-static const char *const choice_labels[] = {"Default",    "5 Seconds",  "10 Seconds",
-                                            "15 Seconds", "30 Seconds", "45 Seconds",
-                                            "60 Seconds", "75 Seconds", "90 Seconds"};
-static const char *const podcast_next_captions[] = {
-    "Go to the Next Track",  "Skip Ahead 5 Seconds",  "Skip Ahead 10 Seconds",
-    "Skip Ahead 15 Seconds", "Skip Ahead 30 Seconds", "Skip Ahead 45 Seconds",
-    "Skip Ahead 60 Seconds", "Skip Ahead 75 Seconds", "Skip Ahead 90 Seconds"};
-static const char *const podcast_previous_captions[] = {
-    "Restart or Go to the Previous Track", "Go Back 5 Seconds", "Go Back 10 Seconds",
-    "Go Back 15 Seconds", "Go Back 30 Seconds", "Go Back 45 Seconds",
-    "Go Back 60 Seconds", "Go Back 75 Seconds", "Go Back 90 Seconds"};
-static const char *const audiobook_next_captions[] = {
-    "Go to the Next Chapter", "Skip Ahead 5 Seconds",  "Skip Ahead 10 Seconds",
-    "Skip Ahead 15 Seconds",  "Skip Ahead 30 Seconds", "Skip Ahead 45 Seconds",
-    "Skip Ahead 60 Seconds",  "Skip Ahead 75 Seconds", "Skip Ahead 90 Seconds"};
-static const char *const audiobook_previous_captions[] = {
-    "Restart or Go to the Previous Chapter", "Go Back 5 Seconds", "Go Back 10 Seconds",
-    "Go Back 15 Seconds", "Go Back 30 Seconds", "Go Back 45 Seconds",
-    "Go Back 60 Seconds", "Go Back 75 Seconds", "Go Back 90 Seconds"};
+static const rv_text_id choice_labels[] = {RV_TEXT(default),    RV_TEXT(value_5_seconds),  RV_TEXT(value_10_seconds),
+                                            RV_TEXT(value_15_seconds), RV_TEXT(value_30_seconds), RV_TEXT(value_45_seconds),
+                                            RV_TEXT(value_60_seconds), RV_TEXT(value_75_seconds), RV_TEXT(value_90_seconds)};
+static const rv_text_id podcast_next_captions[] = {
+    RV_TEXT(go_to_the_next_track),  RV_TEXT(skip_ahead_5_seconds),  RV_TEXT(skip_ahead_10_seconds),
+    RV_TEXT(skip_ahead_15_seconds), RV_TEXT(skip_ahead_30_seconds), RV_TEXT(skip_ahead_45_seconds),
+    RV_TEXT(skip_ahead_60_seconds), RV_TEXT(skip_ahead_75_seconds), RV_TEXT(skip_ahead_90_seconds)};
+static const rv_text_id podcast_previous_captions[] = {
+    RV_TEXT(restart_or_go_to_the_previous_track), RV_TEXT(go_back_5_seconds), RV_TEXT(go_back_10_seconds),
+    RV_TEXT(go_back_15_seconds), RV_TEXT(go_back_30_seconds), RV_TEXT(go_back_45_seconds),
+    RV_TEXT(go_back_60_seconds), RV_TEXT(go_back_75_seconds), RV_TEXT(go_back_90_seconds)};
+static const rv_text_id audiobook_next_captions[] = {
+    RV_TEXT(go_to_the_next_chapter), RV_TEXT(skip_ahead_5_seconds),  RV_TEXT(skip_ahead_10_seconds),
+    RV_TEXT(skip_ahead_15_seconds),  RV_TEXT(skip_ahead_30_seconds), RV_TEXT(skip_ahead_45_seconds),
+    RV_TEXT(skip_ahead_60_seconds),  RV_TEXT(skip_ahead_75_seconds), RV_TEXT(skip_ahead_90_seconds)};
+static const rv_text_id audiobook_previous_captions[] = {
+    RV_TEXT(restart_or_go_to_the_previous_chapter), RV_TEXT(go_back_5_seconds), RV_TEXT(go_back_10_seconds),
+    RV_TEXT(go_back_15_seconds), RV_TEXT(go_back_30_seconds), RV_TEXT(go_back_45_seconds),
+    RV_TEXT(go_back_60_seconds), RV_TEXT(go_back_75_seconds), RV_TEXT(go_back_90_seconds)};
 _Static_assert(RV_COUNT(choice_labels) == SKIP_CHOICES, "a label for each choice");
 _Static_assert(RV_COUNT(podcast_next_captions) == SKIP_CHOICES, "a caption for each choice");
 _Static_assert(RV_COUNT(podcast_previous_captions) == SKIP_CHOICES, "a caption for each choice");
@@ -95,7 +93,7 @@ static int skip(int forward)
 static uint32_t action(uintptr_t controller, const char *name, uint32_t argument,
                        const void *next)
 {
-    if (name && argument != ACTION_QUERY) {
+    if (name && argument != ActionSupportQuery) {
         int forward = !strcmp(name, "NextTrack");
         if ((forward || !strcmp(name, "PrevTrack")) && skip(forward))
             return 1;
@@ -128,30 +126,30 @@ static const struct rv_hook hooks[] = {
 };
 
 static const struct rv_setting settings[] = {
-    RV_SETTING_CHOICE(KEY_PODCAST_NEXT, "Next", 0, choice_labels,
+    RV_SETTING_CHOICE(KEY_PODCAST_NEXT, RV_TEXT(next), 0, choice_labels,
                       .captions = podcast_next_captions),
-    RV_SETTING_CHOICE(KEY_PODCAST_PREVIOUS, "Previous", 0, choice_labels,
+    RV_SETTING_CHOICE(KEY_PODCAST_PREVIOUS, RV_TEXT(previous), 0, choice_labels,
                       .captions = podcast_previous_captions),
-    RV_SETTING_CHOICE(KEY_AUDIOBOOK_NEXT, "Next", 0, choice_labels,
+    RV_SETTING_CHOICE(KEY_AUDIOBOOK_NEXT, RV_TEXT(next), 0, choice_labels,
                       .captions = audiobook_next_captions),
-    RV_SETTING_CHOICE(KEY_AUDIOBOOK_PREVIOUS, "Previous", 0, choice_labels,
+    RV_SETTING_CHOICE(KEY_AUDIOBOOK_PREVIOUS, RV_TEXT(previous), 0, choice_labels,
                       .captions = audiobook_previous_captions),
 };
 
 static const struct rv_row skip_rows[] = {
-    RV_ROW_PUSH("Podcasts", "podcasts", .id = "podcasts"),
-    RV_ROW_PUSH("Audiobooks", "audiobooks", .id = "audiobooks"),
+    RV_ROW_PUSH(RV_TEXT(podcasts), "podcasts", .id = "podcasts"),
+    RV_ROW_PUSH(RV_TEXT(audiobooks), "audiobooks", .id = "audiobooks"),
 };
 
 static const struct rv_pane skip_panes[] = {
-    {.caption = "Skip Within Episodes", .bitmap = RV_BITMAP("settings-skip")},
-    {.caption = "Skip Within Audiobooks", .bitmap = RV_BITMAP("settings-skip")},
+    {.caption = RV_TEXT(skip_within_episodes), .bitmap = RV_BITMAP("settings-skip")},
+    {.caption = RV_TEXT(skip_within_audiobooks), .bitmap = RV_BITMAP("settings-skip")},
 };
 _Static_assert(RV_COUNT(skip_panes) == RV_COUNT(skip_rows), "a pane for each row");
 
 static const struct rv_row podcast_rows[] = {
-    RV_ROW_SETTING("Next", KEY_PODCAST_NEXT, .id = "podcast-next"),
-    RV_ROW_SETTING("Previous", KEY_PODCAST_PREVIOUS, .id = "podcast-previous"),
+    RV_ROW_SETTING(RV_TEXT(next), KEY_PODCAST_NEXT, .id = "podcast-next"),
+    RV_ROW_SETTING(RV_TEXT(previous), KEY_PODCAST_PREVIOUS, .id = "podcast-previous"),
 };
 
 static const struct rv_pane podcast_panes[] = {
@@ -161,8 +159,8 @@ static const struct rv_pane podcast_panes[] = {
 _Static_assert(RV_COUNT(podcast_panes) == RV_COUNT(podcast_rows), "a pane for each row");
 
 static const struct rv_row audiobook_rows[] = {
-    RV_ROW_SETTING("Next", KEY_AUDIOBOOK_NEXT, .id = "audiobook-next"),
-    RV_ROW_SETTING("Previous", KEY_AUDIOBOOK_PREVIOUS, .id = "audiobook-previous"),
+    RV_ROW_SETTING(RV_TEXT(next), KEY_AUDIOBOOK_NEXT, .id = "audiobook-next"),
+    RV_ROW_SETTING(RV_TEXT(previous), KEY_AUDIOBOOK_PREVIOUS, .id = "audiobook-previous"),
 };
 
 static const struct rv_pane audiobook_panes[] = {
@@ -172,14 +170,14 @@ static const struct rv_pane audiobook_panes[] = {
 _Static_assert(RV_COUNT(audiobook_panes) == RV_COUNT(audiobook_rows), "a pane for each row");
 
 static const struct rv_screen screens[] = {
-    RV_SCREEN_LIST_PANES("skip", "Skip", skip_rows, skip_panes),
-    RV_SCREEN_LIST_PANES("podcasts", "Podcasts", podcast_rows, podcast_panes),
-    RV_SCREEN_LIST_PANES("audiobooks", "Audiobooks", audiobook_rows, audiobook_panes),
+    RV_SCREEN_LIST_PANES("skip", RV_TEXT(skip), skip_rows, skip_panes),
+    RV_SCREEN_LIST_PANES("podcasts", RV_TEXT(podcasts), podcast_rows, podcast_panes),
+    RV_SCREEN_LIST_PANES("audiobooks", RV_TEXT(audiobooks), audiobook_rows, audiobook_panes),
 };
 
 static const struct rv_menu_entry entries[] = {
-    RV_MENU_ENTRY(RV_MENU_SETTINGS, RV_SETTINGS_AUDIOBOOKS, RV_ROW_PUSH("Skip", "skip"),
-                  .pane = RV_PANE(.caption = "Podcasts and Audiobooks",
+    RV_MENU_ENTRY(RV_MENU_SETTINGS, RV_SETTINGS_AUDIOBOOKS, RV_ROW_PUSH(RV_TEXT(skip), "skip"),
+                  .pane = RV_PANE(.caption = RV_TEXT(podcasts_and_audiobooks),
                                   .bitmap = RV_BITMAP("settings-skip"))),
 };
 
