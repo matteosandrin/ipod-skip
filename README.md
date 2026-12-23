@@ -40,7 +40,7 @@ The package is `build/skip.rvx`. The Makefile uses the SDK in `sdk/` and `arm-no
 `sdk/` is not in git. This source requires the generated firmware bindings and extension API 2.12 or newer. From a current RepriseOS checkout, extract the tested SDK revision.
 
 ```sh
-git -C /path/to/repriseos archive 04434fc6cae3ed3a83b08ced0488639c419cc27e rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
+git -C /path/to/repriseos archive 52ebc1c6ee92d486da581d764d6498ed0f57aa2d rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
 ```
 
 ## Release
