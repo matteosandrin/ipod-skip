@@ -17,6 +17,24 @@ int32_t(rv_setting_get_int)(rv_extension_handle handle, uint16_t key)
     return setting[key];
 }
 
+// The core: whether it has the named sites of the headphone remote, and what
+// the entry bound.
+static struct {
+    int has_sites, bound;
+    uint32_t sites[2];
+    const void *handlers[2];
+} core;
+
+int(rv_hook_bind)(rv_extension_handle handle, const struct rv_hook *hook)
+{
+    assert(handle == self && hook->site < RV_RAW_SITE(0));
+    if (core.bound >= core.has_sites)
+        return RV_BAD_SITE;
+    core.sites[core.bound] = hook->site;
+    core.handlers[core.bound++] = hook->handler;
+    return RV_OK;
+}
+
 // The stock action: counted, with the arguments it got.
 static struct {
     int calls;
@@ -368,7 +386,10 @@ static void test_descriptor(void)
     const struct rv_descriptor *d = rv_module_entry((rv_extension_handle)&stock);
     assert(self == (rv_extension_handle)&stock);
     assert(d->size == sizeof *d && d->hook_count == 4 && d->setting_count == 4);
+    assert(core.bound == 0);
     assert(d->hooks[2].site == RV_RAW_SITE(0) && d->hooks[3].site == RV_RAW_SITE(1));
+    assert(d->hooks[2].handler == (void *)remote_next);
+    assert(d->hooks[3].handler == (void *)remote_previous);
     assert(d->screen_count == 3 && d->entry_count == 1);
     for (uint32_t i = 0; i < d->setting_count; i++) {
         assert(d->settings[i].key == KEY_PODCAST_NEXT + i);
@@ -377,15 +398,34 @@ static void test_descriptor(void)
         assert(!d->settings[i].label_text);
     }
     for (uint32_t i = 0; i < d->setting_count; i++) {
-        assert(d->settings[i].labels[0] == RV_TEXT(default));
-        assert(d->settings[i].labels[8] == RV_TEXT(value_90_seconds));
+        assert(d->settings[i].labels[0] == RV_TEXT_STOCK(default));
+        assert(d->settings[i].labels[8] == RV_TEXT(seconds, s90));
     }
+}
+
+// A core with the named sites binds those, and gets no raw site to refuse.
+static void test_named_sites(void)
+{
+    // One site only: the raw hooks stay, so the core reports the failure.
+    core.has_sites = 1;
+    assert(rv_module_entry((rv_extension_handle)&stock)->hook_count == 4);
+
+    core.bound = 0;
+    core.has_sites = 2;
+    const struct rv_descriptor *d = rv_module_entry((rv_extension_handle)&stock);
+    assert(core.bound == 2 && core.sites[0] == 0x2173aba8 && core.sites[1] == 0xee592ed7);
+    assert(core.handlers[0] == (void *)remote_next);
+    assert(core.handlers[1] == (void *)remote_previous);
+    assert(d->hook_count == 2);
+    for (uint32_t i = 0; i < d->hook_count; i++)
+        assert(d->hooks[i].site < RV_RAW_SITE(0) && d->hooks[i].handler == (void *)action);
 }
 
 int main(void)
 {
     RV_FIELD(methods, MediaItem_duration_method, void *) = (void *)get_duration;
     test_descriptor();
+    test_named_sites();
     test_rules();
     test_stock_by_default();
     test_podcast();

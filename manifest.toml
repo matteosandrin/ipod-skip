@@ -1,7 +1,7 @@
 id = "skip"
 name = "Skip"
 description = "Turn Next and Previous buttons into skip-ahead and skip-back buttons for podcasts and audiobooks."
-version = "1.0.2"
+version = "1.0.3"
 author = "Matteo Sandrin"
 license = "GPL-3.0-only"
 repository = "https://github.com/matteosandrin/ipod-skip"
@@ -16,16 +16,17 @@ trigger = "always"
 # The headphone remote: a double click of the center button goes to the next
 # track, a triple click to the previous one. These are the BL calls of the
 # double and triple click handlers of GlobalController_HandleAction, 2.0.5.
+# Only cores before API 2.23 use these. Later cores have them as named sites.
 [[site]]
 name = "mikey_double_click_next"
-address = "SITE_SilverGlobalController_MikeyCenterDoubleClick_HandleNext_call"
+address = 0x081c6334
 kind = "call"
 expected = 0xebfff59f
 argc = 1
 
 [[site]]
 name = "mikey_triple_click_previous"
-address = "SITE_SilverGlobalController_MikeyCenterTripleClick_HandlePrevious_call"
+address = 0x081c6364
 kind = "call"
 expected = 0xebfffaff
 argc = 1

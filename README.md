@@ -37,11 +37,15 @@ make all
 
 The package is `build/skip.rvx`. The Makefile uses the SDK in `sdk/` and `arm-none-eabi-` tools by default. Set `SDK=` or `CROSS_COMPILE=` to use others. The SDK needs Python 3.11 or newer.
 
-`sdk/` is not in git. This source requires the generated firmware bindings and extension API 2.12 or newer. From a current RepriseOS checkout, extract the tested SDK revision.
+`sdk/` is not in git. Use the `rvx-sdk` of the RepriseOS release that runs on the iPod, because a package built with a newer SDK does not load. `api = "2.12"` needs RepriseOS 0.5.4 or newer. To get the SDK of v0.5.5:
 
 ```sh
-git -C /path/to/repriseos archive 52ebc1c6ee92d486da581d764d6498ed0f57aa2d rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
+git -C /path/to/repriseos archive v0.5.5 rvx-sdk | tar -x -C /tmp && mv /tmp/rvx-sdk sdk
 ```
+
+The headphone remote uses two hook sites. RepriseOS has them as named sites from API 2.23, and `main.c` tries these first. On an older RepriseOS it uses the `[[site]]` tables of `manifest.toml`, so one package works on both.
+
+The texts are in `translations/en.toml`. To add a language, put a file with the same keys beside it, such as `de.toml`. See `sdk/docs/translations.md`.
 
 ## Release
 
@@ -66,7 +70,7 @@ git fetch --tags origin
 ## Tests
 
 ```sh
-python3 tests/run.py
+make check
 ```
 
-The tests build `main.c` for the host against a fake player. They check the skip rules, which tracks skip, the four settings, and that every other action stays stock. Set `SANITIZE=undefined` on a machine where the address sanitizer does not start.
+The tests build `main.c` for the host against a fake player. They check the skip rules, which tracks skip, the four settings, the two ways to hook the headphone remote, and that every other action stays stock. Set `SANITIZE=undefined` on a machine where the address sanitizer does not start.
