@@ -27,26 +27,34 @@ enum {
     ACTION_QUERY = 0xdeadbeef,
 };
 
+// The core has these two sites from API 2.23. The SDK of v0.5.5 does not.
+#ifndef RV_SITE_SilverGlobalController_MikeyCenterDoubleClick_HandleNext_call
+#define RV_SITE_SilverGlobalController_MikeyCenterDoubleClick_HandleNext_call 0x2173aba8
+#define RV_SITE_SilverGlobalController_MikeyCenterTripleClick_HandlePrevious_call 0xee592ed7
+#endif
+
+// The texts are keys of translations/en.toml.
 // The four settings share the labels. The captions tell what "Default" does.
-static const char *const choice_labels[] = {"Default",    "5 Seconds",  "10 Seconds",
-                                            "15 Seconds", "30 Seconds", "45 Seconds",
-                                            "60 Seconds", "75 Seconds", "90 Seconds"};
-static const char *const podcast_next_captions[] = {
-    "Go to the Next Track",  "Skip Ahead 5 Seconds",  "Skip Ahead 10 Seconds",
-    "Skip Ahead 15 Seconds", "Skip Ahead 30 Seconds", "Skip Ahead 45 Seconds",
-    "Skip Ahead 60 Seconds", "Skip Ahead 75 Seconds", "Skip Ahead 90 Seconds"};
-static const char *const podcast_previous_captions[] = {
-    "Restart or Go to the Previous Track", "Go Back 5 Seconds", "Go Back 10 Seconds",
-    "Go Back 15 Seconds", "Go Back 30 Seconds", "Go Back 45 Seconds",
-    "Go Back 60 Seconds", "Go Back 75 Seconds", "Go Back 90 Seconds"};
-static const char *const audiobook_next_captions[] = {
-    "Go to the Next Chapter", "Skip Ahead 5 Seconds",  "Skip Ahead 10 Seconds",
-    "Skip Ahead 15 Seconds",  "Skip Ahead 30 Seconds", "Skip Ahead 45 Seconds",
-    "Skip Ahead 60 Seconds",  "Skip Ahead 75 Seconds", "Skip Ahead 90 Seconds"};
-static const char *const audiobook_previous_captions[] = {
-    "Restart or Go to the Previous Chapter", "Go Back 5 Seconds", "Go Back 10 Seconds",
-    "Go Back 15 Seconds", "Go Back 30 Seconds", "Go Back 45 Seconds",
-    "Go Back 60 Seconds", "Go Back 75 Seconds", "Go Back 90 Seconds"};
+static const rv_text_id choice_labels[] = {
+    RV_TEXT_STOCK(default),
+    RV_TEXT(seconds, s5), RV_TEXT(seconds, s10), RV_TEXT(seconds, s15), RV_TEXT(seconds, s30),
+    RV_TEXT(seconds, s45), RV_TEXT(seconds, s60), RV_TEXT(seconds, s75), RV_TEXT(seconds, s90)};
+static const rv_text_id podcast_next_captions[] = {
+    RV_TEXT(ahead, track),
+    RV_TEXT(ahead, s5), RV_TEXT(ahead, s10), RV_TEXT(ahead, s15), RV_TEXT(ahead, s30),
+    RV_TEXT(ahead, s45), RV_TEXT(ahead, s60), RV_TEXT(ahead, s75), RV_TEXT(ahead, s90)};
+static const rv_text_id podcast_previous_captions[] = {
+    RV_TEXT(back, track),
+    RV_TEXT(back, s5), RV_TEXT(back, s10), RV_TEXT(back, s15), RV_TEXT(back, s30),
+    RV_TEXT(back, s45), RV_TEXT(back, s60), RV_TEXT(back, s75), RV_TEXT(back, s90)};
+static const rv_text_id audiobook_next_captions[] = {
+    RV_TEXT(ahead, chapter),
+    RV_TEXT(ahead, s5), RV_TEXT(ahead, s10), RV_TEXT(ahead, s15), RV_TEXT(ahead, s30),
+    RV_TEXT(ahead, s45), RV_TEXT(ahead, s60), RV_TEXT(ahead, s75), RV_TEXT(ahead, s90)};
+static const rv_text_id audiobook_previous_captions[] = {
+    RV_TEXT(back, chapter),
+    RV_TEXT(back, s5), RV_TEXT(back, s10), RV_TEXT(back, s15), RV_TEXT(back, s30),
+    RV_TEXT(back, s45), RV_TEXT(back, s60), RV_TEXT(back, s75), RV_TEXT(back, s90)};
 _Static_assert(RV_COUNT(choice_labels) == SKIP_CHOICES, "a label for each choice");
 _Static_assert(RV_COUNT(podcast_next_captions) == SKIP_CHOICES, "a caption for each choice");
 _Static_assert(RV_COUNT(podcast_previous_captions) == SKIP_CHOICES, "a caption for each choice");
@@ -122,36 +130,45 @@ static uint32_t remote_previous(uintptr_t controller, const void *next)
 static const struct rv_hook hooks[] = {
     RV_HOOK_FILTER(RV_SITE_NowPlaying_Action_slot, action),
     RV_HOOK_FILTER(RV_SITE_NowPlaying_SecondaryAction_slot, action),
-    // The [[site]] tables of manifest.toml, in order.
+    // The [[site]] tables of manifest.toml, in order. Keep these last: a core
+    // with the named sites refuses them, and rv_module_entry leaves them out.
     RV_HOOK_FILTER(RV_RAW_SITE(0), remote_next),
     RV_HOOK_FILTER(RV_RAW_SITE(1), remote_previous),
 };
 
+// The same two calls as named sites.
+static const struct rv_hook remote_hooks[] = {
+    RV_HOOK_FILTER(RV_SITE_SilverGlobalController_MikeyCenterDoubleClick_HandleNext_call,
+                   remote_next),
+    RV_HOOK_FILTER(RV_SITE_SilverGlobalController_MikeyCenterTripleClick_HandlePrevious_call,
+                   remote_previous),
+};
+
 static const struct rv_setting settings[] = {
-    RV_SETTING_CHOICE(KEY_PODCAST_NEXT, "Next", 0, choice_labels,
+    RV_SETTING_CHOICE(KEY_PODCAST_NEXT, RV_TEXT(next), 0, choice_labels,
                       .captions = podcast_next_captions),
-    RV_SETTING_CHOICE(KEY_PODCAST_PREVIOUS, "Previous", 0, choice_labels,
+    RV_SETTING_CHOICE(KEY_PODCAST_PREVIOUS, RV_TEXT(previous), 0, choice_labels,
                       .captions = podcast_previous_captions),
-    RV_SETTING_CHOICE(KEY_AUDIOBOOK_NEXT, "Next", 0, choice_labels,
+    RV_SETTING_CHOICE(KEY_AUDIOBOOK_NEXT, RV_TEXT(next), 0, choice_labels,
                       .captions = audiobook_next_captions),
-    RV_SETTING_CHOICE(KEY_AUDIOBOOK_PREVIOUS, "Previous", 0, choice_labels,
+    RV_SETTING_CHOICE(KEY_AUDIOBOOK_PREVIOUS, RV_TEXT(previous), 0, choice_labels,
                       .captions = audiobook_previous_captions),
 };
 
 static const struct rv_row skip_rows[] = {
-    RV_ROW_PUSH("Podcasts", "podcasts", .id = "podcasts"),
-    RV_ROW_PUSH("Audiobooks", "audiobooks", .id = "audiobooks"),
+    RV_ROW_PUSH(RV_TEXT(podcasts), "podcasts", .id = "podcasts"),
+    RV_ROW_PUSH(RV_TEXT_STOCK(audiobooks), "audiobooks", .id = "audiobooks"),
 };
 
 static const struct rv_pane skip_panes[] = {
-    {.caption = "Skip Within Episodes", .bitmap = RV_BITMAP("settings-skip")},
-    {.caption = "Skip Within Audiobooks", .bitmap = RV_BITMAP("settings-skip")},
+    {.caption = RV_TEXT(within_episodes), .bitmap = RV_BITMAP("settings-skip")},
+    {.caption = RV_TEXT(within_audiobooks), .bitmap = RV_BITMAP("settings-skip")},
 };
 _Static_assert(RV_COUNT(skip_panes) == RV_COUNT(skip_rows), "a pane for each row");
 
 static const struct rv_row podcast_rows[] = {
-    RV_ROW_SETTING("Next", KEY_PODCAST_NEXT, .id = "podcast-next"),
-    RV_ROW_SETTING("Previous", KEY_PODCAST_PREVIOUS, .id = "podcast-previous"),
+    RV_ROW_SETTING(RV_TEXT(next), KEY_PODCAST_NEXT, .id = "podcast-next"),
+    RV_ROW_SETTING(RV_TEXT(previous), KEY_PODCAST_PREVIOUS, .id = "podcast-previous"),
 };
 
 static const struct rv_pane podcast_panes[] = {
@@ -161,8 +178,8 @@ static const struct rv_pane podcast_panes[] = {
 _Static_assert(RV_COUNT(podcast_panes) == RV_COUNT(podcast_rows), "a pane for each row");
 
 static const struct rv_row audiobook_rows[] = {
-    RV_ROW_SETTING("Next", KEY_AUDIOBOOK_NEXT, .id = "audiobook-next"),
-    RV_ROW_SETTING("Previous", KEY_AUDIOBOOK_PREVIOUS, .id = "audiobook-previous"),
+    RV_ROW_SETTING(RV_TEXT(next), KEY_AUDIOBOOK_NEXT, .id = "audiobook-next"),
+    RV_ROW_SETTING(RV_TEXT(previous), KEY_AUDIOBOOK_PREVIOUS, .id = "audiobook-previous"),
 };
 
 static const struct rv_pane audiobook_panes[] = {
@@ -172,18 +189,18 @@ static const struct rv_pane audiobook_panes[] = {
 _Static_assert(RV_COUNT(audiobook_panes) == RV_COUNT(audiobook_rows), "a pane for each row");
 
 static const struct rv_screen screens[] = {
-    RV_SCREEN_LIST_PANES("skip", "Skip", skip_rows, skip_panes),
-    RV_SCREEN_LIST_PANES("podcasts", "Podcasts", podcast_rows, podcast_panes),
-    RV_SCREEN_LIST_PANES("audiobooks", "Audiobooks", audiobook_rows, audiobook_panes),
+    RV_SCREEN_LIST_PANES("skip", RV_TEXT(skip), skip_rows, skip_panes),
+    RV_SCREEN_LIST_PANES("podcasts", RV_TEXT(podcasts), podcast_rows, podcast_panes),
+    RV_SCREEN_LIST_PANES("audiobooks", RV_TEXT_STOCK(audiobooks), audiobook_rows, audiobook_panes),
 };
 
 static const struct rv_menu_entry entries[] = {
-    RV_MENU_ENTRY(RV_MENU_SETTINGS, RV_SETTINGS_AUDIOBOOKS, RV_ROW_PUSH("Skip", "skip"),
-                  .pane = RV_PANE(.caption = "Podcasts and Audiobooks",
+    RV_MENU_ENTRY(RV_MENU_SETTINGS, RV_SETTINGS_AUDIOBOOKS, RV_ROW_PUSH(RV_TEXT(skip), "skip"),
+                  .pane = RV_PANE(.caption = RV_TEXT(podcasts_and_audiobooks),
                                   .bitmap = RV_BITMAP("settings-skip"))),
 };
 
-static const struct rv_descriptor extension = {
+static struct rv_descriptor extension = {
     .size = sizeof extension,
     RV_HOOKS(hooks),
     RV_SETTINGS(settings),
@@ -194,5 +211,8 @@ static const struct rv_descriptor extension = {
 const struct rv_descriptor *rv_module_entry(rv_extension_handle handle)
 {
     self = handle;
+    if (rv_hook_bind(self, &remote_hooks[0]) == RV_OK &&
+        rv_hook_bind(self, &remote_hooks[1]) == RV_OK)
+        extension.hook_count = RV_COUNT(hooks) - RV_COUNT(remote_hooks);
     return &extension;
 }
