@@ -23,8 +23,6 @@ enum {
     KEY_PODCAST_PREVIOUS = 2,
     KEY_AUDIOBOOK_NEXT = 3,
     KEY_AUDIOBOOK_PREVIOUS = 4,
-    // An action with this argument only asks if the controller has it.
-    ACTION_QUERY = 0xdeadbeef,
 };
 
 // The core has these two sites from API 2.23. The SDK of v0.5.5 does not.
@@ -103,7 +101,8 @@ static int skip(int forward)
 static uint32_t action(uintptr_t controller, const char *name, uint32_t argument,
                        const void *next)
 {
-    if (name && argument != ACTION_QUERY) {
+    // An action with this argument only asks if the controller has it.
+    if (name && argument != ActionSupportQuery) {
         int forward = !strcmp(name, "NextTrack");
         if ((forward || !strcmp(name, "PrevTrack")) && skip(forward))
             return 1;
